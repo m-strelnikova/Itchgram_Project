@@ -21,6 +21,7 @@ function getActionText(type) {
   if (type === "like") return "liked your photo.";
   if (type === "comment") return "commented your photo.";
   if (type === "follow") return "started following.";
+  if (type === "message") return "sent you a message.";
   return "interacted with you.";
 }
 
