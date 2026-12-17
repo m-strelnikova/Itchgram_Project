@@ -88,21 +88,39 @@ router.post("/:id/like", authMiddleware, async (req, res) => {
 
         const userId = req.user.userId;
         const likedIndex = post.likes.indexOf(userId);
+        const isAddingLike = likedIndex === -1;
 
-        if (likedIndex > -1) {
-            post.likes.splice(likedIndex, 1);
-        } else {
+        if (isAddingLike) {
             post.likes.push(userId);
+        } else {
+            post.likes.splice(likedIndex, 1);
         }
 
         await post.save();
+
+        if (isAddingLike && post.author.toString() !== userId) {
+            const createdNotif = await Notification.create({
+                recipient: post.author,
+                sender: userId,
+                type: "like",
+                post: post._id
+            });
+
+            const populatedNotif = await Notification.findById(createdNotif._id)
+                .populate("sender", "username fullName profileImage")
+                .populate("post", "imageUrl");
+
+            getIO()?.to(post.author.toString()).emit("new_notification", populatedNotif);
+        }
+
         res.status(200).json({ likes: post.likes });
     } catch (error) {
+        console.error("Toggle like error:", error);
         res.status(500).json({ message: "Failed to toggle like" });
     }
 });
 
-// Populate a comment (protected route)
+// Add comment + notification (protected route)
 router.post("/:id/comment", authMiddleware, async (req, res) => {
     try {
         const { text } = req.body;
