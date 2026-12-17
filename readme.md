@@ -37,9 +37,8 @@
 
 ## Preview
 
-| Project cover |
-| :---: | :---: |
-| ![Cover](./docs/screenshots/feed.png) |
+Project cover 
+![Cover](./docs/screenshots/feed.png) 
 
 | Home Feed & Post-details | Real-Time Direct Messages |
 | :---: | :---: |
